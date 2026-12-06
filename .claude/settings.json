@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash /home/gabriel/Documents/playground/.claude/scripts/statusline.sh"
+  }
+}

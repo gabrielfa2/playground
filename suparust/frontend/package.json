@@ -1,0 +1,24 @@
+{
+  "name": "suparust-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint --deny-warnings && eslint --max-warnings 0 .",
+    "lint:fix": "oxlint --fix && eslint --fix .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-oxlint": "^1.96.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "oxlint": "^1.96.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
