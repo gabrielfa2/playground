@@ -1,0 +1,7 @@
+# Caminhos que o agente junior NÃO pode alterar sem revisão do dono.
+# Com "Require review from Code Owners" ativo na branch protection, qualquer PR
+# que toque nesses caminhos precisa da aprovação de quem está listado aqui.
+/suparust/frontend/tests/   @gabrielfa2
+/suparust/backend/tests/    @gabrielfa2
+/.claude/                   @gabrielfa2
+/.github/                   @gabrielfa2
