@@ -1,10 +1,11 @@
 name: Protected paths
 
-# pull_request_target: o workflow roda a versão da branch base, então um PR não
-# consegue desativar este check editando o próprio arquivo. Não fazemos checkout
-# do código do PR, só listamos os arquivos alterados pela API.
+# Usa pull_request (e não pull_request_target, que o GitHub restringe em repositórios
+# públicos). Como o workflow vem da própria branch do PR, ele é protegido pelo CODEOWNERS:
+# qualquer edição em .github/ exige a revisão do dono. Não fazemos checkout do código,
+# só listamos os arquivos alterados pela API.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
