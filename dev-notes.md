@@ -1,3 +1,5 @@
+# Usar o playground para aprender e praticar o tdd.
+
 1. Lint Rules
     - Um ponto de atenção: como as regras são determinísticas e o agente não pode relaxá-las sozinho, vale travar também os arquivos de config (eslint.config.js, Cargo.toml/clippy.toml) no mesmo commit dos testes. Senão o agente pode "resolver" um erro de lint desligando a regra.
 2. Locked tests written before junior work blocked deterministicly
@@ -8,6 +10,10 @@
 
 3. GitHub CI Quality Gates e Evals
 
+# Gap Código/Decisão:
+
+O matt acertou no arquivo, mas errou na função dele. o context e o ADR viram o hub para analisar as decisões por trás de cada arquivo. porque o código só mostra a sintaxe, mas não sabe as decisões por trás daquela sintaxe, o por que daquela sintaxe.
+ - Eu organizaria por decisão, como você já faz, e criaria um caminho do arquivo até a decisão. Assim o agente tem o contexto das decisões por trás daquele arquivo.
 
 O pipeline fica:
 
