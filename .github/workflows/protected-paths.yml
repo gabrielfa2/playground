@@ -1,0 +1,44 @@
+name: Protected paths
+
+# pull_request_target: o workflow roda a versão da branch base, então um PR não
+# consegue desativar este check editando o próprio arquivo. Não fazemos checkout
+# do código do PR, só listamos os arquivos alterados pela API.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  protected-paths:
+    name: Testes e config de agentes não alterados
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar caminhos protegidos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          set -euo pipefail
+          changed=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u)
+          hits=$(echo "$changed" | grep -E '^(suparust/frontend/tests/|suparust/backend/tests/|\.claude/|\.github/)' || true)
+
+          if [ -z "$hits" ]; then
+            echo "Nenhum caminho protegido alterado."
+            exit 0
+          fi
+
+          echo "Caminhos protegidos alterados:"
+          echo "$hits" | sed 's/^/  - /'
+
+          if echo ",$LABELS," | grep -q ',protected-approved,'; then
+            echo "Label 'protected-approved' presente: liberado."
+            exit 0
+          fi
+
+          echo "::error::Este PR altera testes ou configuração de agentes. Revise as mudanças e adicione o label 'protected-approved' para liberar."
+          exit 1
