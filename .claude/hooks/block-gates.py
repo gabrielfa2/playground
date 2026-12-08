@@ -25,6 +25,7 @@ GATE_CONFIGS = [
     ".typos.toml",
     "typos.toml",
     "wrangler.jsonc",
+    "worker-configuration.d.ts",
     "package-lock.json",
     "vitest.config.mts",
     ".semgrepignore",

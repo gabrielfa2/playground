@@ -3,3 +3,4 @@ coverage
 .wrangler
 .stryker-tmp
 reports
+worker-configuration.d.ts

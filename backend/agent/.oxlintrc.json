@@ -111,6 +111,7 @@
     "coverage",
     ".wrangler",
     ".stryker-tmp",
-    "reports"
+    "reports",
+    "worker-configuration.d.ts"
   ]
 }

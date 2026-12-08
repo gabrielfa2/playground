@@ -20,6 +20,7 @@ tests/                                  @gabrielfa2
 /backend/agent/stryker.config.json      @gabrielfa2
 /backend/agent/vitest.config.mts        @gabrielfa2
 /backend/agent/wrangler.jsonc           @gabrielfa2
+/backend/agent/worker-configuration.d.ts @gabrielfa2
 /backend/agent/package-lock.json        @gabrielfa2
 /package.json                           @gabrielfa2
 /package-lock.json                      @gabrielfa2

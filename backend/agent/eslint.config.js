@@ -12,6 +12,7 @@ export default tseslint.config(
       ".wrangler",
       ".stryker-tmp",
       "reports",
+      "worker-configuration.d.ts",
     ],
   },
   tseslint.configs.strictTypeChecked,
