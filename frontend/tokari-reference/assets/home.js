@@ -48,7 +48,7 @@ function Rich({ text }) {
 }
 
 /* The robot: a glossy gradient orb with two glowing ^ ^ eyes. */
-export function Orb({ size = "lg", state = "idle", bubble }) {
+export function Orb({ size = "lg", state = "idle" }) {
   const ref = useRef(null);
   useEffect(() => {
     if (size !== "lg") return;
@@ -81,7 +81,6 @@ export function Orb({ size = "lg", state = "idle", bubble }) {
     className: `orb orb--${size} is-${state}`, ref, role: size === "lg" ? "img" : undefined,
     "aria-label": size === "lg" ? "Tokari, the assistant" : undefined, "aria-hidden": size === "lg" ? undefined : "true",
     children: [
-      bubble && h("span", { className: "orb__bubble", children: bubble }),
       hs("div", { className: "orb__body", children: [
         h("span", { className: "orb__swirl" }),
         h("span", { className: "orb__gloss" }),
@@ -132,6 +131,9 @@ function greeting() {
 export default function Home() {
   const [msgs, setMsgs] = useState([]);
   const [busy, setBusy] = useState(false);
+  /* entrance plays once per visit to the page (load, reload, logo click),
+     not again when "New chat" brings the empty state back */
+  const [intro, setIntro] = useState(true);
   const timers = useRef([]);
   const end = useRef(null);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -140,6 +142,7 @@ export default function Home() {
   }, [msgs]);
 
   const ask = (q) => {
+    setIntro(false);
     setBusy(true);
     setMsgs((m) => [...m, { who: "me", text: q }, { who: "ai", typing: true }]);
     const t = setTimeout(() => {
@@ -151,22 +154,24 @@ export default function Home() {
   const reset = () => { timers.current.forEach(clearTimeout); setMsgs([]); setBusy(false); };
 
   const empty = msgs.length === 0;
-  return hs("div", { className: `page hm${empty ? " is-empty" : ""}`, children: [
+  const rise = (d) => ({ className: "hm-rise", style: { "--d": `${d}s` } });
+  const cx = (base, d) => intro ? { className: `${base} hm-rise`, style: { "--d": `${d}s` } } : { className: base };
+  return hs("div", { className: `page hm${empty ? " is-empty" : ""}${intro ? " hm-intro" : ""}`, children: [
     !empty && h(PageHead, { title: "Ask Tokari", sub: "Answers from this workspace's usage, spend and agents",
       children: hs("button", { type: "button", className: "btn", onClick: reset, children: [h(Icon, { name: "plus" }), "New chat"] }) }),
     empty
       ? hs("section", { className: "hm-hero", children: [
-          h(Orb, { size: "lg", state: busy ? "think" : "idle", bubble: "Hello!" }),
-          h("h1", { className: "hm-hero__title", children: `${greeting()}, Amara` }),
-          h("p", { className: "hm-hero__sub", children: "I'm Tokari. Ask me anything about your tokens, spend, agents or cache." }),
-          h("ul", { className: "hm-sugs", "aria-label": "Suggestions", children: SUGGESTIONS.map(([ic, q]) =>
-            h("li", { children: hs("button", { type: "button", className: "hm-sug", onClick: () => ask(q), children: [h(Icon, { name: ic }), h("span", { children: q })] }) }, q)) }),
+          h(Orb, { size: "lg", state: busy ? "think" : "idle" }),
+          h("h1", { ...cx("hm-hero__title", .45), children: `${greeting()}, Amara` }),
+          h("p", { ...cx("hm-hero__sub", .55), children: "I'm Tokari. Ask me anything about your tokens, spend, agents or cache." }),
+          h("ul", { className: "hm-sugs", "aria-label": "Suggestions", children: SUGGESTIONS.map(([ic, q], i) =>
+            h("li", { ...(intro ? rise(.68 + i * .07) : {}), children: hs("button", { type: "button", className: "hm-sug", onClick: () => ask(q), children: [h(Icon, { name: ic }), h("span", { children: q })] }) }, q)) }),
         ] })
       : hs("ol", { className: "hm-thread", "aria-live": "polite", children: [
           ...msgs.map((m, i) => h(Message, { m }, i)),
           h("li", { ref: end, className: "hm-end", "aria-hidden": "true" }, "end"),
         ] }),
-    hs("div", { className: "hm-dock", children: [
+    hs("div", { ...cx("hm-dock", .95), children: [
       h(Composer, { onSend: ask, busy, autoFocus: !empty }),
       h("p", { className: "hm-note", children: "Demo assistant: answers come from the sample dashboard data." }),
     ] }),
