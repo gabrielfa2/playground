@@ -54,3 +54,7 @@ playground/suparust/
 └── docker-compose.yml  # Postgres de teste
 
 Testar CodeGraph
+
+INSIGHT: o adr não deve ser como pensei. ele vai ser escrito ANTES do código, junto aos testes. Vai ser o arquivo onde debato com o claude as decisões, regras de negócio, tudo. lembrando que tem coisas fora do escopo do testes, por isso o debate com o claude é valioso também para essas partes irem para o codigo.
+
+ADR (com grilling nele talvez e cada decisão/regra uma linha) -> Escrever o red test com opus e verificar com neon -> AÍ SIM rodar o loop, se brincar trocando o haiku pelo codegraph ainda
