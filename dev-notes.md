@@ -4,7 +4,7 @@
 
 1. Lint Rules
     - Um ponto de atenção: como as regras são determinísticas e o agente não pode relaxá-las sozinho, vale travar também os arquivos de config (eslint.config.js, Cargo.toml/clippy.toml) no mesmo commit dos testes. Senão o agente pode "resolver" um erro de lint desligando a regra.
-2. Locked tests written before junior work blocked deterministicly
+2. Locked tests written before junior work blocked deterministically
     - Aquele video da preguiça que fala sobre escrever os testes antes de construir.
     - tdd da loren e do matt.
     - os proprios testes são um dos gates determinitisticos de verificação do trabalho.

@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit|Bash"
       hooks:
         - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-tests.py\""
+          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-gates.py\""
 ---
 
 talvez ele seja substituido pelo codegraph, que é deterministico.

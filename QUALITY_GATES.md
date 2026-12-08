@@ -11,32 +11,37 @@ Stack considerada: `frontend/` (TypeScript), `backend/agent` (worker na Cloudfla
 
 ## Caminhos protegidos
 
-- [x] **protected-paths + CODEOWNERS + hook `block-tests.py`**: PR que mexe em testes, `.claude/`
+- [x] **protected-paths + CODEOWNERS + hook `block-gates.py`**: PR que mexe em testes, `.claude/`
   ou `.github/` precisa de revisão do dono e do label `protected-approved`.
-  Atenção: os caminhos de testes ainda apontam para `suparust/` e precisam ser atualizados.
+  Protege qualquer pasta `tests/` do repo, os arquivos de config dos gates do agent (incluindo
+  `wrangler.jsonc` e os `package-lock.json`) e os arquivos que mudam um gate só por existirem
+  (`.semgrepignore`, `.gitleaksignore`, `.gitleaks.toml`, `typos.toml`, `.npmrc`, `.editorconfig`).
+  As três listas (hook, CODEOWNERS e `protected-paths.yml`) precisam andar juntas.
+  O hook barra os agentes de editar `.claude/` e `.github/` também.
 
 ## Lint e formatação
 
 A lista completa de lints, um por linha, está em [LINTS.md](LINTS.md).
 
-- [ ] **oxlint + ESLint** (front e worker): erros comuns, `any`, promises soltas, regras de hooks.
+- [x] **oxlint + ESLint** (front e worker; feito no agent): erros comuns, `any`, promises soltas, regras de hooks.
   ESLint só para o que o oxlint não cobre.
-- [ ] **Prettier** (front e worker): formatação.
-- [ ] **tsc --noEmit** (front e worker): checagem de tipos em modo estrito.
+- [x] **Prettier** (front e worker; feito no agent): formatação.
+- [x] **tsc --noEmit** (front e worker; feito no agent): checagem de tipos em modo estrito.
 - [ ] **sqlfluff** ou **squawk** (Supabase): lint das migrações. O squawk pega migrações perigosas,
   como lock longo em tabela grande.
 
 ## Duplicação
 
-- [ ] **jscpd** (todo o código): código copiado e colado.
+- [x] **jscpd** (feito no agent): código copiado e colado. Qualquer bloco repetido de 50 tokens ou mais
+  bloqueia.
 
 ## Dead code
 
-- [ ] **knip** (front e worker): exports, arquivos e dependências não usados.
+- [x] **knip** (front e worker; feito no agent): exports, arquivos e dependências não usados.
 
 ## Complexidade
 
-- [ ] **Regras de complexidade do oxlint/ESLint**: funções longas ou muito aninhadas.
+- [x] **Regras de complexidade do oxlint/ESLint** (feito no agent): funções longas ou muito aninhadas.
 
 ## Banco (Supabase)
 
@@ -46,52 +51,61 @@ A lista completa de lints, um por linha, está em [LINTS.md](LINTS.md).
 
 ## Segurança das dependências
 
-- [ ] **npm audit** ou **OSV-Scanner**: vulnerabilidades conhecidas.
+- [x] **npm audit** (feito no agent): vulnerabilidades conhecidas, qualquer nível bloqueia.
 
 ## Segurança do código
 
-- [ ] **CodeQL** ou **Semgrep**: padrões inseguros, injeção.
+- [x] **Semgrep** (feito no agent): padrões inseguros, injeção. Regras `p/typescript`, `p/javascript`
+  e `p/owasp-top-ten`.
 
 ## Segredos
 
-- [ ] **gitleaks** ou **trufflehog**: senhas e chaves commitadas (chave do Supabase, tokens da
+- [x] **gitleaks** (feito: varre o histórico do repo inteiro): senhas e chaves commitadas (chave do Supabase, tokens da
   Cloudflare).
 
 ## Arquitetura
 
-- [ ] **dependency-cruiser**: imports proibidos entre camadas, dependências circulares.
+- [x] **dependency-cruiser** (feito no agent): imports proibidos entre camadas, dependências circulares.
+  1 Worker: `src/index.ts` (hono) monta `/atendente` e `/clinc` e ninguém importa ele.
+  `atendente.ts` e `clinc.ts` só são importados pelo `index.ts`. Atendente e clinc não se importam
+  (nem em `core/*/atendente` e `core/*/clinc`). `core` não importa os arquivos do topo,
+  `core/tools` não usa `cache`, e `cache` é folha e só é usado por `core`.
 
 ## Testes
 
 - [ ] **Testes travados** (vitest): escritos antes da implementação, commitados como fonte da
   verdade. Testes de código alterado durante a implementação vão para `triage-test`.
-- [ ] **Testes do worker** (vitest com o pool do Workers): o agente rodando no runtime da Cloudflare.
+- [x] **Testes do worker** (`@cloudflare/vitest-plugin`; configurado no agent): o agente rodando no runtime da Cloudflare.
 
 ## Cobertura
 
-- [ ] **vitest coverage**: % mínimo de código testado.
+- [x] **vitest coverage** (configurado no agent): mínimo de 80% em linhas, branches, funções e
+  statements.
 
 ## Qualidade dos testes
 
-- [ ] **Stryker**: testes de mutação, que acham testes que não pegam mudanças no código.
+- [x] **Stryker** (feito no agent, mínimo de 80%): testes de mutação, que acham testes que não pegam mudanças no código.
 
 ## Agente de IA
 
-- [ ] **Evals**: casos fixos com resposta esperada para o agente, com nota mínima para passar.
+- [x] **Evals** (configurado no agent, `tests/evals/*.eval.ts`, `npm run eval`): casos fixos com resposta esperada para o agente, com nota mínima para passar.
 
 ## Decisão
 
-- [ ] **One-way door / two-way door**: o PR declara se a mudança é reversível. One-way door
-  (schema, dados, contrato público) exige revisão humana.
+- [x] **One-way door / two-way door**: o PR declara se a mudança é reversível (template em
+  `.github/pull_request_template.md`). One-way door (schema, dados, contrato público) só passa com o
+  label `one-way-approved`.
 
 ## CI
 
-- [ ] **actionlint**: erros nos workflows do GitHub.
+- [x] **actionlint**: erros nos workflows do GitHub.
+- [x] **Jobs do CI**: cada gate do agent é um check separado no PR (`agent / <gate>`).
 
 ## Higiene
 
-- [ ] **typos**: erros de digitação.
-- [ ] **commitlint**: padrão das mensagens de commit.
+- [x] **typos** (repo inteiro, roda na raiz): erros de digitação. Palavras em português que ele não conhece vão
+  em `_typos.toml`.
+- [x] **commitlint**: padrão Conventional Commits (`feat: ...`, `fix: ...`) nos commits do PR.
 
 ## Performance do front
 

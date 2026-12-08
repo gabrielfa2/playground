@@ -1,0 +1,14 @@
+[files]
+extend-exclude = ["package-lock.json", "frontend/*-reference/"]
+
+[default.extend-words]
+cliente = "cliente"
+comando = "comando"
+componentes = "componentes"
+eles = "eles"
+erro = "erro"
+erros = "erros"
+nomes = "nomes"
+registre = "registre"
+ser = "ser"
+vai = "vai"

@@ -1,0 +1,116 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "promise",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error"
+  },
+  "rules": {
+    "no-var": "error",
+    "no-param-reassign": "error",
+    "no-empty": "error",
+    "no-empty-function": "error",
+    "no-proto": "error",
+    "no-bitwise": "error",
+    "no-sequences": "error",
+    "no-use-before-define": "error",
+    "class-methods-use-this": "error",
+    "complexity": ["error", 10],
+    "import/no-cycle": "error",
+    "import/no-commonjs": "error",
+    "import/no-amd": "error",
+    "import/no-default-export": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/prefer-literal-enum-member": "error",
+    "typescript/explicit-module-boundary-types": "error",
+    "unicorn/no-array-for-each": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "unicorn/no-anonymous-default-export": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-modern-math-apis": "error",
+    "unicorn/prefer-module": "error",
+    "unicorn/no-process-exit": "error",
+    "oxc/bad-bitwise-operator": "error",
+    "oxc/no-const-enum": "error",
+    "oxc/no-barrel-file": "error",
+
+    "no-ternary": "off",
+    "no-magic-numbers": "off",
+    "sort-keys": "off",
+    "sort-imports": "off",
+    "capitalized-comments": "off",
+    "id-length": "off",
+    "init-declarations": "off",
+    "func-style": "off",
+    "no-duplicate-imports": "off",
+    "one-var": ["error", "never"],
+    "unicorn/no-nested-ternary": "off",
+    "unicorn/no-null": "off",
+    "import/no-named-export": "off",
+    "import/prefer-default-export": "off",
+    "import/group-exports": "off",
+    "import/exports-last": "off",
+    "import/no-namespace": "off",
+
+    "vitest/no-hooks": "off",
+    "vitest/require-hook": "off",
+    "vitest/no-importing-vitest-globals": "off",
+    "vitest/prefer-to-be-truthy": "off",
+    "vitest/prefer-to-be-falsy": "off",
+    "vitest/prefer-called-once": "off",
+    "vitest/prefer-expect-assertions": "off",
+    "vitest/padding-around-all": "off",
+    "vitest/padding-around-after-all-blocks": "off",
+    "vitest/padding-around-after-each-blocks": "off",
+    "vitest/padding-around-before-all-blocks": "off",
+    "vitest/padding-around-before-each-blocks": "off",
+    "vitest/padding-around-describe-blocks": "off",
+    "vitest/padding-around-expect-groups": "off",
+    "vitest/padding-around-test-blocks": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/index.ts",
+        "*.config.js",
+        "*.config.ts",
+        ".dependency-cruiser.js"
+      ],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-statements": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "node_modules",
+    "coverage",
+    ".wrangler",
+    ".stryker-tmp",
+    "reports"
+  ]
+}

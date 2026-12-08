@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit|Bash"
       hooks:
         - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-tests.py\""
+          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-gates.py\""
 ---
 
 Aqui tem as skills da loren de feature, etc

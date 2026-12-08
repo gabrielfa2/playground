@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           changed=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u)
-          hits=$(echo "$changed" | grep -E '^(suparust/frontend/tests/|suparust/backend/tests/|\.claude/|\.github/)' || true)
+          hits=$(echo "$changed" | grep -E '(^|/)tests/|^backend/agent/(package\.json|tsconfig\.json|\.oxlintrc\.json|eslint\.config\.js|\.prettierrc\.json|\.prettierignore|knip\.json|\.dependency-cruiser\.js|vitest\.config\.ts|vitest\.evals\.config\.ts|\.jscpd\.json|stryker\.config\.json|vitest\.config\.mts|wrangler\.jsonc|package-lock\.json)$|^(package\.json|package-lock\.json|commitlint\.config\.js)$|(^|/)(_typos\.toml|\.typos\.toml|typos\.toml|\.semgrepignore|\.gitleaksignore|\.gitleaks\.toml|\.npmrc|\.editorconfig)$|^\.claude/|^\.github/' || true)
 
           if [ -z "$hits" ]; then
             echo "Nenhum caminho protegido alterado."

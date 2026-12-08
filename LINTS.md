@@ -4,6 +4,9 @@ Lista de lints do projeto, por categoria. Cada um tem uma tarefa só, para não 
 Todos rodam no máximo de regras; quando dois cobrem a mesma coisa, só um fica ligado (ver
 "Regras para não ter conflito" no fim).
 
+Status: `backend/agent` já tem Prettier, oxlint, ESLint (typescript-eslint, sonarjs, oxlint,
+prettier) e tsc configurados. Roda tudo com `npm run check` dentro da pasta.
+
 Stack: `frontend/` (React + TypeScript), `backend/agent` (worker na Cloudflare, TypeScript) e
 `backend/supabase` (SQL).
 
@@ -19,6 +22,7 @@ Stack: `frontend/` (React + TypeScript), `backend/agent` (worker na Cloudflare, 
 - [ ] **eslint-plugin-oxlint**: desliga no ESLint tudo o que o oxlint já checa, para não ter erro em dobro.
 - [ ] **eslint-config-prettier**: desliga no ESLint as regras de estilo, para não brigar com o Prettier.
 - [ ] **eslint-plugin-react-refresh**: garante que os componentes funcionem com o hot reload do Vite.
+- [x] **local/no-comments** (regra própria, em `backend/agent/tests/lint-rules/`): proíbe comentários no código. Só aceita `@ts-expect-error` com motivo, `prettier-ignore` e `/// <reference>`. Comentários que desligam lint também são proibidos (`noInlineConfig`).
 - [ ] **eslint-plugin-sonarjs**: complexidade cognitiva, código repetido dentro do arquivo e lógica suspeita.
 
 ## Tipos

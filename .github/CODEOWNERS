@@ -1,7 +1,40 @@
 # Caminhos que o agente junior NÃO pode alterar sem revisão do dono.
 # Com "Require review from Code Owners" ativo na branch protection, qualquer PR
 # que toque nesses caminhos precisa da aprovação de quem está listado aqui.
-/suparust/frontend/tests/   @gabrielfa2
-/suparust/backend/tests/    @gabrielfa2
-/.claude/                   @gabrielfa2
-/.github/                   @gabrielfa2
+
+# Qualquer pasta tests/ do repo (agent, front e supabase quando existirem).
+tests/                                  @gabrielfa2
+
+# Config dos gates: travada junto com os testes para ninguém afrouxar uma regra.
+/backend/agent/package.json             @gabrielfa2
+/backend/agent/tsconfig.json            @gabrielfa2
+/backend/agent/.oxlintrc.json           @gabrielfa2
+/backend/agent/eslint.config.js         @gabrielfa2
+/backend/agent/.prettierrc.json         @gabrielfa2
+/backend/agent/.prettierignore          @gabrielfa2
+/backend/agent/knip.json                @gabrielfa2
+/backend/agent/.dependency-cruiser.js   @gabrielfa2
+/backend/agent/vitest.config.ts         @gabrielfa2
+/backend/agent/vitest.evals.config.ts   @gabrielfa2
+/backend/agent/.jscpd.json              @gabrielfa2
+/backend/agent/stryker.config.json      @gabrielfa2
+/backend/agent/vitest.config.mts        @gabrielfa2
+/backend/agent/wrangler.jsonc           @gabrielfa2
+/backend/agent/package-lock.json        @gabrielfa2
+/package.json                           @gabrielfa2
+/package-lock.json                      @gabrielfa2
+/commitlint.config.js                   @gabrielfa2
+
+# Arquivos que mudam um gate só por existirem, em qualquer pasta.
+_typos.toml                             @gabrielfa2
+.typos.toml                             @gabrielfa2
+typos.toml                              @gabrielfa2
+.semgrepignore                          @gabrielfa2
+.gitleaksignore                         @gabrielfa2
+.gitleaks.toml                          @gabrielfa2
+.npmrc                                  @gabrielfa2
+.editorconfig                           @gabrielfa2
+
+# Config dos agentes e do CI.
+/.claude/                               @gabrielfa2
+/.github/                               @gabrielfa2
