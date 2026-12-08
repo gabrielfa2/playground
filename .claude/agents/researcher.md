@@ -10,3 +10,5 @@ hooks:
         - type: command
           command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-tests.py\""
 ---
+
+talvez ele seja substituido pelo codegraph, que é deterministico.

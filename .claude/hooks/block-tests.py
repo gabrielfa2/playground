@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """PreToolUse hook for the junior agent: tests/ is read-only, but running tests is allowed."""
 import json
 import re
@@ -13,11 +12,9 @@ REDIRECT = re.compile(r">")
 
 
 def blocked_bash(cmd: str) -> bool:
-    # Check each shell segment on its own so `pytest tests/ && echo ok > out.txt` stays allowed.
     for seg in re.split(r"&&|\|\||;|\n", cmd):
         if not TESTS_PATH.search(seg):
             continue
-        # Pipes: `cat tests/a | tee x` is fine, but `x | tee tests/a` is not; treat tee/redirect as writes.
         if WRITE_CMDS.search(seg) or REDIRECT.search(seg.split("|")[-1] if "|" in seg else seg):
             return True
     return False

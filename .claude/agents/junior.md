@@ -1,8 +1,8 @@
 --- 
 name: junior
 description: The agent responsible for writing the code to pass the locked tests.
-model: sonnet
-effort: high
+model: opus
+effort: medium
 hooks:
   PreToolUse:
     - matcher: "Edit|Write|MultiEdit|NotebookEdit|Bash"

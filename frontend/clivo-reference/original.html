@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Clivo — sales CRM — © 2026 Hasib (OVERSHOOT). All rights reserved. Licensed, not sold: see LICENSE.md. -->
+<html lang="en" data-theme="light" data-surface="solid" data-density="comfortable">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Clivo — sales CRM</title>
+  <meta name="description" content="Clivo is a sales CRM for a commercial solar installer: client profiles with deal tiles, a touchpoint calendar and a stage funnel, accounts, revenue and invoices, a drag-and-drop pipeline, an inbox, install projects, calls, campaigns, data health and integrations, light and dark, fully animated." />
+  <meta name="theme-color" content="#dfe5ec" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Clivo — sales CRM" />
+  <meta property="og:description" content="Every client, deal and touchpoint in one calm, animated CRM." />
+  <link rel="preload" href="/clivo/fonts/urbanist/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    /* Before first paint: the saved theme and the saved appearance tokens, so
+       a reload never flashes the wrong colours. Under ?record the page waits
+       for the rig and ignores every saved choice. */
+    (function (d) {
+      d.classList.add('js');
+      var rec = /[?&]record\b/.test(location.search);
+      if (rec) d.classList.add('is-record');
+      var th = location.search.match(/[?&]theme=(dark|light)\b/);
+      var theme = 'light', a = null;
+      try {
+        if (!rec) {
+          a = JSON.parse(localStorage.getItem('clivo:appearance-css') || 'null');
+          if (a) {
+            for (var k in a.vars) d.style.setProperty(k, a.vars[k]);
+            if (a.motion) d.dataset.motion = a.motion;
+            if (a.surface) d.dataset.surface = a.surface;
+            if (a.density) d.dataset.density = a.density;
+            theme = a.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : (a.theme || 'light');
+          }
+        }
+      } catch (e) {}
+      try { var rl = rec ? (/[?&]rail=open\b/.test(location.search) ? 'open' : '') : localStorage.getItem('clivo:rail'); if (rl === 'open') d.dataset.rail = 'open'; } catch (e) {}
+      if (rec && th) theme = th[1];
+      d.dataset.theme = theme;
+      try { if (!rec && a && a.vars) d.style.setProperty('--accent', a.vars[theme === 'dark' ? '--accent-d' : '--accent-l']); } catch (e) {}
+      var g = a && a.ground ? a.ground[theme] : (theme === 'dark' ? '#0e1114' : '#dfe5ec');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', g);
+    })(document.documentElement);
+  </script>
+  <script type="module" crossorigin src="/clivo/assets/index-D4DAn2OE.js"></script>
+  <link rel="stylesheet" crossorigin href="/clivo/assets/index-CPume64j.css">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.cc-preview-pill{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:var(--cc-lift,max(16px,env(safe-area-inset-bottom)));z-index:2147483647;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;box-sizing:border-box;background:#ff5c3d;color:#161616;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:2px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.cc-preview-pill:hover{background:#ff7a5f}
+.cc-preview-pill:focus-visible{outline:3px solid #161616;outline-offset:2px;box-shadow:0 0 0 7px #fff}
+.cc-preview-pill__short{display:none}
+@media (max-width:480px){.cc-preview-pill{right:max(10px,env(safe-area-inset-right));bottom:var(--cc-lift,max(10px,env(safe-area-inset-bottom)));padding:0 12px;font-size:11px}.cc-preview-pill__long{display:none}.cc-preview-pill__short{display:inline}}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="root"></div>
+  <noscript><p style="padding:24px">Clivo needs JavaScript to run.</p></noscript>
+</body>
+</html>
