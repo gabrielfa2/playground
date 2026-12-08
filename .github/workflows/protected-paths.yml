@@ -34,7 +34,7 @@ jobs:
           fi
 
           echo "Caminhos protegidos alterados:"
-          echo "$hits" | sed 's/^/  - /'
+          while IFS= read -r path; do echo "  - $path"; done <<< "$hits"
 
           if echo ",$LABELS," | grep -q ',protected-approved,'; then
             echo "Label 'protected-approved' presente: liberado."
