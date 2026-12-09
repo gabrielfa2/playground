@@ -14,5 +14,18 @@
     "anthropic-skills:skill-creator": "off",
     "anthropic-skills:xlsx": "off",
     "anthropic-skills:teach": "off"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // empty' | { read -r f; [ -f \"$f\" ] && touch -c \"$f\"; } 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
   }
 }

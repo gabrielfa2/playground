@@ -12,13 +12,11 @@ const noComments = {
   meta: {
     type: "suggestion",
     docs: {
-      description:
-        "Proíbe comentários no código. Só diretivas de ferramentas são aceitas.",
+      description: "Proíbe comentários no código.",
     },
     schema: [],
     messages: {
-      forbidden:
-        "Comentários são proibidos. Deixe o código claro pelos nomes ou registre a decisão fora do código.",
+      forbidden: "Comentários são proibidos. Atualize o dev sobre a situação.",
     },
   },
   create(context) {

@@ -88,6 +88,31 @@
   },
   "overrides": [
     {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Chamada externa só pelo módulo de modelos (src/core/models/), que passa pelo AI Gateway."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "globalThis",
+            "property": "fetch",
+            "message": "Chamada externa só pelo módulo de modelos (src/core/models/), que passa pelo AI Gateway."
+          },
+          {
+            "object": "self",
+            "property": "fetch",
+            "message": "Chamada externa só pelo módulo de modelos (src/core/models/), que passa pelo AI Gateway."
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "src/index.ts",
         "*.config.js",

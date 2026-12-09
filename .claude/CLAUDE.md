@@ -1,0 +1,1 @@
+Sempre me avise quando lint rules conflitarem entre si e quais.
