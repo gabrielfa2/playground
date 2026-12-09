@@ -67,6 +67,7 @@ wrangler.
 
 **Integração:** `createAI` do pacote `agents` (Agents SDK da Cloudflare), importado de
 `agents/models/ai-sdk`.
+
 - O exemplo da página do AI Gateway usa o `ai-gateway-provider`, mas esse pacote está
   **deprecated**. A documentação
   (https://developers.cloudflare.com/ai-gateway/integrations/vercel-ai-sdk/) manda usar o
@@ -82,6 +83,7 @@ wrangler.
 
 **Risco principal: chamada de ferramentas.** A documentação do AI Gateway não fala em lugar nenhum
 se a tool calling funciona com ids do catálogo. Por isso o primeiro teste é exatamente esse.
+
 - **Plano B**, se não funcionar: usar o pacote oficial de cada provedor por dentro do mesmo
   `createAI`, como `ai(createGoogleGenerativeAI({ apiKey: "cloudflare" })("gemini-3.5-flash-lite"))` e,
   depois, `ai(createAnthropic({ apiKey: "cloudflare" })("claude-..."))`. A chave continua no gateway
@@ -91,6 +93,7 @@ se a tool calling funciona com ids do catálogo. Por isso o primeiro teste é ex
   formato OpenAI e a documentação não fala de ferramentas nelas.
 
 **Testes travados (escritos antes):**
+
 - `tests/evals/atendente.eval.ts` (já existe): o agente chama a tool `somar` pelo gateway, com o
   Gemini. Esse é o teste que responde o risco principal. Ele muda pra nova assinatura, porque hoje lê
   `env.GOOGLE_GENERATIVE_AI_API_KEY`, que sai. Quando trocar pra Claude, o mesmo eval roda com o
@@ -102,6 +105,7 @@ se a tool calling funciona com ids do catálogo. Por isso o primeiro teste é ex
   - nenhuma chave de provedor é passada pelo Worker.
 
 **Implementação:**
+
 - `src/core/models/gemini.ts` vira `src/core/models/modelo.ts`, sem nome de provedor:
   ```ts
   export const MODELO_PADRAO = "google/gemini-3.5-flash-lite";
@@ -120,6 +124,7 @@ se a tool calling funciona com ids do catálogo. Por isso o primeiro teste é ex
 - Rodar `npm run types` pra regenerar o `worker-configuration.d.ts`.
 
 **Validação:** o eval (`npm run eval`) passa e a chamada aparece nos logs do AI Gateway.
+
 - O binding `AI` sempre fala com a Cloudflare de verdade, inclusive no `wrangler dev` e no eval.
   Precisa estar logado no wrangler. Se der 403 por causa do sbx docker, avisar ao dev.
 
@@ -130,6 +135,7 @@ tool só, a `somar`, e as instruções: "Você é o clinc. Use a tool somar para
 ele ganha o comportamento de verdade.
 
 **Testes travados:**
+
 - `tests/unit/clinc.test.ts`: no mesmo molde do `atendente.test.ts`, com o `MockLanguageModelV4`.
   - Quando o modelo pede a `somar` com 2 e 3, o clinc executa e responde com o resultado (5).
   - O clinc manda pro modelo as instruções dele e a tool `somar`.
@@ -137,6 +143,7 @@ ele ganha o comportamento de verdade.
   resposta contém 5555. Mesmo retry do eval do atendente.
 
 **Implementação:**
+
 - `src/agents/clinc.ts`: `criarClinc(model)`, no mesmo formato do `criarAtendente`.
 - `src/core/tools/clinc/tools.ts`: `clincTools = { somar: somarTool }`. A `somar` continua em
   `src/core/tools/somar.ts`, fora das pastas `clinc/` e `atendente/`, porque é compartilhada.
@@ -145,6 +152,7 @@ ele ganha o comportamento de verdade.
 ## Fase 3: entrada, `POST /api/clinc`
 
 **Testes travados:**
+
 - `tests/unit/index.test.ts`:
   - `POST /api/clinc` com `{ messages }` válido responde 200 com JSON (`{ text }`), usando o
     `MockLanguageModelV4`.
@@ -155,6 +163,7 @@ ele ganha o comportamento de verdade.
 - Testes do zod (detalhados abaixo).
 
 **Implementação:**
+
 - `src/index.ts`: `new Hono<{ Bindings: Env }>()` com basePath `/api`, rota `POST /clinc`.
 - Rate limit no `wrangler.jsonc`:
   ```jsonc
@@ -165,8 +174,8 @@ ele ganha o comportamento de verdade.
   A chave é o IP do header `cf-connecting-ip`. Isso roda antes do zod e antes do agente, então uma
   request bloqueada não gasta nada.
 - O modelo é criado por request a partir do `env`, usando `criarModelo` da Fase 1.
-**zod** (já é dependência, `zod` 4). Os schemas ficam em `src/core/guards/clinc/`, dentro da área
-do clinc no `.dependency-cruiser.js`:
+  **zod** (já é dependência, `zod` 4). Os schemas ficam em `src/core/guards/clinc/`, dentro da área
+  do clinc no `.dependency-cruiser.js`:
 
 1. **`clincRequestSchema`:** valida o body do `POST /api/clinc`. `messages` é uma lista de
    `{ role: "user" | "assistant", content: string }`. Se falhar, responde 400 com `{ error }`, sem
@@ -184,6 +193,7 @@ do clinc no `.dependency-cruiser.js`:
   adicionar dependência.
 
 **Testes travados do zod:**
+
 - Sem `messages`, `messages` vazio, `content` não string ou `role: "system"`: 400.
 - Mais mensagens ou mais caracteres que o limite: 400.
 - Body que não é JSON: 400.
@@ -216,6 +226,7 @@ A home de teste é a do `frontend/tokari-reference/`. Ela já é um chat ("Ask T
 respostas prontas: a função `ask` chama `answerFor(q)` dentro de um `setTimeout`.
 
 **Mudança no front (`assets/home.js`):**
+
 - Trocar o `setTimeout` + `answerFor` da função `ask` por um `fetch("/api/clinc", { method: "POST" })`
   mandando o histórico. `who: "me"` vira `role: "user"` e `who: "ai"` vira `role: "assistant"`.
 - Mostrar o `text` da resposta no balão do chat. O componente `Rich` já renderiza `**negrito**` e
@@ -226,6 +237,7 @@ respostas prontas: a função `ask` chama `answerFor(q)` dentro de um `setTimeou
 - As regras de `fetch` da Fase 4 valem só pro `backend/agent/src/`, então o front pode chamar `fetch`.
 
 **Servir pelo Worker:**
+
 - O Tokari espera rodar em `/tokari/`: o router e os caminhos de fonte e foto têm esse prefixo
   fixo. Em vez de mexer no bundle, o passo de build copia a pasta pra `frontend/dist/tokari/` e o
   `original.html` pra `frontend/dist/index.html`.
