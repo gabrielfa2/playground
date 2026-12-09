@@ -58,3 +58,11 @@ Testar CodeGraph
 INSIGHT: o adr não deve ser como pensei. ele vai ser escrito ANTES do código, junto aos testes. Vai ser o arquivo onde debato com o claude as decisões, regras de negócio, tudo. lembrando que tem coisas fora do escopo do testes, por isso o debate com o claude é valioso também para essas partes irem para o codigo.
 
 ADR (com grilling nele talvez e cada decisão/regra uma linha) -> Escrever o red test com opus e verificar com neon -> AÍ SIM rodar o loop, se brincar trocando o haiku pelo codegraph ainda
+
+voce não precisar o que cada um faz, sem bug que o codigo pode ter, por aí é problema que uma revisão do claude resolve. você
+  tem que saber o porque o como e o que aquilo faz e entender a codebase e sua estrutura. krl to entenendo mt. o que tá no escopo
+  do engenheiro agr é os checks deterministicos (lints, quality gates, benchmarks, etc) e testes ("você deve confiar nos testes
+  com a sua vida." Uncle Bob.), estrutura de codebase e regras e logicas de cada aquivo com suas decisões, porque, como, etc.
+  bugs que aparecerem são resolvidos e auto mergeados pelo propria IA. seu trabalho agora é verificar e pensar na engenharia.
+
+eu consigo pegar qualquer site da internet pedindo para o claude copiar o html renderizado. UI tem zero valor. qualquer um pode copiar a sua

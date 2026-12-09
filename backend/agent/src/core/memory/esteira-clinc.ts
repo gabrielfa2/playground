@@ -1,0 +1,1 @@
+// arquivo para a esteira de mensagens. consigo configurar um redis aqui.

@@ -34,12 +34,12 @@ const FALLBACK =
 
 const answerFor = (q) => (REPLIES.find(([re]) => re.test(q)) || [, FALLBACK])[1];
 
-const calm = () =>
+export const calm = () =>
   document.documentElement.dataset.motion === "calm" ||
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* **bold** and *italic* only; everything else is text. */
-function Rich({ text }) {
+export function Rich({ text }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean);
   return parts.map((p, i) =>
     p.startsWith("**") ? h("b", { children: p.slice(2, -2) }, i)
