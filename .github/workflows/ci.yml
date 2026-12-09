@@ -1,9 +1,9 @@
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -12,85 +12,150 @@ concurrency:
 permissions:
   contents: read
 
-defaults:
-  run:
-    working-directory: suparust
+env:
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  TYPOS_VERSION: 1.52.2
+  TYPOS_SHA256: 3b13d1291281d39d01822e54035636487a7a0f228e70097899b1e33aeb0e7e93
+  ACTIONLINT_VERSION: 1.7.12
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+  SEMGREP_VERSION: 1.186.0
 
 jobs:
-  lint:
-    name: Lint (front + back)
+  agent:
+    name: agent / ${{ matrix.gate }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gate:
+          - format:check
+          - lint:ox
+          - lint:es
+          - typecheck
+          - deadcode
+          - arch
+          - dupes
+          - audit
+          - test:coverage
+          - mutation
+    defaults:
+      run:
+        working-directory: backend/agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-agent
+      - name: npm run ${{ matrix.gate }}
+        env:
+          GATE: ${{ matrix.gate }}
+        run: npm run "$GATE"
+
+  agent-evals:
+    name: agent / eval
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-agent
+      - name: Criar .dev.vars
+        env:
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+        run: printf 'GOOGLE_GENERATIVE_AI_API_KEY=%s\n' "$GOOGLE_GENERATIVE_AI_API_KEY" > .dev.vars
+      - run: npm run eval
+
+  agent-sast:
+    name: agent / sast
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instalar semgrep
+        run: pipx install "semgrep==$SEMGREP_VERSION"
+      - run: npm run sast
+
+  typos:
+    name: typos
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instalar typos
+        run: |
+          set -euo pipefail
+          file="typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$file" "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/$file"
+          echo "$TYPOS_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/bin" ./typos
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: typos
 
-      - uses: actions/setup-node@v4
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar gitleaks
+        run: |
+          set -euo pipefail
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$file" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$file"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: gitleaks git . --redact --no-banner
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instalar actionlint
+        run: |
+          set -euo pipefail
+          file="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$file" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$file"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/bin" actionlint
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: actionlint -color
+
+  commitlint:
+    name: commitlint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: suparust/frontend/package-lock.json
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: suparust/backend
-
-      - name: Instalar dependências do front
-        run: npm ci
-        working-directory: suparust/frontend
-
-      - name: make lint
-        run: make lint
-
-  duplication:
-    name: Duplicação de código (jscpd)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: make dupes
-        run: make dupes
-
-  test-backend:
-    name: Testes do backend
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
+          cache-dependency-path: package-lock.json
+      - run: npm install -g npm@11.21.3
+      - run: npm ci
+      - name: Mensagens dos commits do PR
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: suparust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d suparust"
-          --health-interval 3s
-          --health-timeout 3s
-          --health-retries 20
-    env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/suparust
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: suparust/backend
-
-      - name: Aplicar o seed no Postgres
-        run: |
-          for f in db/init/*.sql; do
-            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
-          done
-
-      - name: cargo test
-        run: cargo test --all-targets
-        working-directory: suparust/backend
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE" --to "$HEAD" --verbose

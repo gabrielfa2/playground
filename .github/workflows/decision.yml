@@ -1,0 +1,40 @@
+name: Decision
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  door:
+    name: one-way / two-way door
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir a decisão do PR
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          set -euo pipefail
+          two=$(printf '%s\n' "$BODY" | grep -ciE '^\s*-\s*\[x\]\s*two-way door' || true)
+          one=$(printf '%s\n' "$BODY" | grep -ciE '^\s*-\s*\[x\]\s*one-way door' || true)
+
+          if [ "$((one + two))" -ne 1 ]; then
+            echo "::error::Marque exatamente uma opção no PR: Two-way door ou One-way door."
+            exit 1
+          fi
+
+          if [ "$two" -eq 1 ]; then
+            echo "Two-way door: liberado."
+            exit 0
+          fi
+
+          if echo ",$LABELS," | grep -q ',one-way-approved,'; then
+            echo "One-way door com label 'one-way-approved': liberado."
+            exit 0
+          fi
+
+          echo "::error::One-way door precisa de revisão humana. Revise e adicione o label 'one-way-approved'."
+          exit 1

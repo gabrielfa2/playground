@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Tokari — AI usage, agents and API billing — © 2026 Hasib (OVERSHOOT). All rights reserved. Licensed, not sold: see LICENSE.md. -->
+<html lang="en" data-theme="light">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tokari — AI usage, agents and API billing</title>
+  <meta name="description" content="Tokari is an AI platform dashboard for a software team: token usage, spend and cache savings, a prepaid API wallet with auto-refill, budgets, models and routing, agents, prompt cache, guardrails, request logs, API keys and team — light and dark, fully animated." />
+  <meta name="theme-color" content="#fdfdfd" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tokari — AI usage, agents and API billing" />
+  <meta property="og:description" content="An AI usage and API billing dashboard: tokens, spend, wallet, models, agents, cache, guardrails, logs and keys." />
+  <link rel="preload" href="/tokari/fonts/urbanist/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    /* Before first paint: the saved theme and appearance, so a reload never
+       flashes the wrong colours. Mirrors src/appearance.ts (same keys, no
+       imports). Under ?record the page waits for the rig and ignores
+       everything saved. */
+    (function (d) {
+      d.classList.add('js');
+      var rec = /[?&]record\b/.test(location.search);
+      if (rec) d.classList.add('is-record');
+      var th = location.search.match(/[?&]theme=(dark|light)\b/);
+      var theme = 'light', p = null;
+      try { if (!rec) p = JSON.parse(localStorage.getItem('tokari:appearance') || 'null'); } catch (e) {}
+      if (p && p.v === 1) {
+        theme = p.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : (p.theme === 'dark' ? 'dark' : 'light');
+        if (p.vars && typeof p.vars === 'object') for (var k in p.vars) if (/^--[a-z0-9-]+$/.test(k) && typeof p.vars[k] === 'string') d.style.setProperty(k, p.vars[k]);
+        if (p.surface === 'glass') d.dataset.surface = 'glass';
+        if (p.density === 'compact') d.dataset.density = 'compact';
+        if (p.motion === 'calm') d.dataset.motion = 'calm';
+      }
+      if (rec && th) theme = th[1];
+      d.dataset.theme = theme;
+      var tc = (p && p.vars && typeof p.vars['--frame'] === 'string') ? p.vars['--frame'] : (theme === 'dark' ? '#1a1917' : '#fdfdfd');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', tc);
+    })(document.documentElement);
+  </script>
+  <script type="module" crossorigin src="/tokari/assets/index-Be575yuZ.js"></script>
+  <link rel="stylesheet" crossorigin href="/tokari/assets/index-DSdM662g.css">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.cc-preview-pill{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:var(--cc-lift,max(16px,env(safe-area-inset-bottom)));z-index:2147483647;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;box-sizing:border-box;background:#ff5c3d;color:#161616;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:2px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.cc-preview-pill:hover{background:#ff7a5f}
+.cc-preview-pill:focus-visible{outline:3px solid #161616;outline-offset:2px;box-shadow:0 0 0 7px #fff}
+.cc-preview-pill__short{display:none}
+@media (max-width:480px){.cc-preview-pill{right:max(10px,env(safe-area-inset-right));bottom:var(--cc-lift,max(10px,env(safe-area-inset-bottom)));padding:0 12px;font-size:11px}.cc-preview-pill__long{display:none}.cc-preview-pill__short{display:inline}}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="root"></div>
+  <noscript><p style="padding:24px">Tokari needs JavaScript to run.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "name": "agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types --include-runtime=false",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:ox": "oxlint --max-warnings 0",
+    "lint:es": "eslint --max-warnings 0 .",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run format:check && npm run lint:ox && npm run lint:es && npm run typecheck && npm run deadcode && npm run arch && npm run dupes && npm run audit && npm run typos && npm run secrets && npm run sast && npm run test:coverage && npm run mutation",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "deadcode": "knip",
+    "arch": "depcruise src --config .dependency-cruiser.js",
+    "audit": "npm audit --audit-level=low",
+    "typos": "cd ../.. && typos",
+    "secrets": "gitleaks git ../.. --redact --no-banner",
+    "dupes": "jscpd",
+    "sast": "semgrep scan --config p/typescript --config p/javascript --config p/owasp-top-ten --error --metrics off src",
+    "mutation": "stryker run",
+    "eval": "vitest run --config vitest.evals.config.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.11.0",
+    "@cloudflare/workers-types": "5.20261207.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@vitest/coverage-istanbul": "5.1.2",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-oxlint": "1.97.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "jscpd": "5.4.3",
+    "knip": "6.53.0",
+    "oxlint": "1.97.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.172.0"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "4.0.136",
+    "ai": "7.1.1",
+    "hono": "5.0.0",
+    "zod": "4.6.7"
+  },
+  "allowScripts": {
+    "workerd@1.20261207.1": true,
+    "esbuild@0.28.2": true,
+    "sharp": false
+  },
+  "overrides": {
+    "minimatch": "11.0.12",
+    "qs": "6.17.1"
+  }
+}
