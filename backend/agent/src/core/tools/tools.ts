@@ -1,1 +1,3 @@
-// Arquivo pequenos só para juntar as tools do agentes para o arquivo de cada um importar apenas uma linha de um lugar
+import { somarTool } from "./somar.ts";
+
+export const atendenteTools = { somar: somarTool };

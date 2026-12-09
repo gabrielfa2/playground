@@ -1,8 +1,8 @@
 const ENTRY = String.raw`^src/index\.ts$`;
-const AGENTS = String.raw`^src/(atendente|clinc)\.ts$`;
-const TOP = String.raw`^src/(index|atendente|clinc)\.ts$`;
-const ATENDENTE = String.raw`^src/(atendente\.ts$|core/[^/]+/atendente/)`;
-const CLINC = String.raw`^src/(clinc\.ts$|core/[^/]+/clinc/)`;
+const AGENTS = String.raw`^src/agents/(atendente|clinc)\.ts$`;
+const TOP = String.raw`^src/(index|agents/(atendente|clinc))\.ts$`;
+const ATENDENTE = String.raw`^src/(agents/atendente\.ts$|core/[^/]+/atendente/)`;
+const CLINC = String.raw`^src/(agents/clinc\.ts$|core/[^/]+/clinc/)`;
 
 const config = {
   forbidden: [
@@ -61,7 +61,9 @@ const config = {
       comment: "cache não importa core, index.ts nem os agentes.",
       severity: "error",
       from: { path: "^src/cache/" },
-      to: { path: String.raw`^src/(core/|(index|atendente|clinc)\.ts$)` },
+      to: {
+        path: String.raw`^src/(core/|(index|agents/(atendente|clinc))\.ts$)`,
+      },
     },
     {
       name: "cache-only-from-core",
