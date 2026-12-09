@@ -1,1 +1,0 @@
-// ambos podem pegar da mesma tabela do supabase.
