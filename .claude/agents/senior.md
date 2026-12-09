@@ -11,4 +11,4 @@ hooks:
           command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-gates.py\""
 ---
 
-Aqui tem as skills da loren de feature, etc
+Run the code written by the junior agent in a local environment and check if it works correctly. If it does not work, provide feedback to the junior agent and ask them to fix the issues. If it works, approve the code and move on to the next task.

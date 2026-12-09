@@ -20,39 +20,6 @@ O matt acertou no arquivo, mas errou na função dele. o context e o ADR viram o
 Eu não sei rodar mas eu sei o que cada arquivo deve ter as decisões dele as regras as lógicas eu posso não saber sinta quem sabe mas E se eu criasse um literalmente um gráfico porque assim é não precisa dar no código e ela vai direto no gráfico e direto um arquivo que tem que ir sem gastar contexto
 - tem as decisões gerais, tipo no comments, ir direto na raiz, etc e tem as decisões de cada "modulo"
 
-O pipeline fica:
-
-1. Escrevo os Locked Tests a "mão" com o Claude
-
-o Loop ainda é o mesmo e funciona na memória:
-
-1. Haiku documentações e contexto fora da codebase para o que a mudança precisa.
-2. Sonnet implementa.
-3. Opus faz o quality review.
-4. Sonnet corrige.
-5. O mesmo opus confere se cada achado foi corrigido. Se faltar algo, volta para o sonnet.
-6. Outro opus verifica no worker e no Supabase locais.
-7. Sonnet corrige.
-8. O mesmo opus confere se cada achado foi corrigido. Se faltar algo, volta para o sonnet.
-
-------------------------
-
-playground/suparust/
-├── backend/            # Rust
-│   ├── Cargo.toml
-│   └── src/
-│       ├── main.rs         # Axum, rotas, CORS
-│       ├── db.rs           # pool sqlx/tokio-postgres
-│       ├── meta.rs         # schemas, tabelas, colunas (pg_catalog)
-│       ├── rows.rs         # select/insert/update/delete
-│       └── sql.rs          # execução de SQL livre
-├── frontend/           # Vite + React + TS
-│   └── src/
-│       ├── api/            # cliente tipado
-│       ├── components/     # sidebar, grid, editor
-│       └── pages/
-└── docker-compose.yml  # Postgres de teste
-
 Testar CodeGraph
 
 INSIGHT: o adr não deve ser como pensei. ele vai ser escrito ANTES do código, junto aos testes. Vai ser o arquivo onde debato com o claude as decisões, regras de negócio, tudo. lembrando que tem coisas fora do escopo do testes, por isso o debate com o claude é valioso também para essas partes irem para o codigo.
@@ -74,3 +41,11 @@ gostei desse formato que ele respondeu:
     3. tests/evals/clinc.eval.ts: novo.
     4. tests/evals/atendente.eval.ts: agora passa pelo gateway.
     5. tests/unit/gemini.test.ts: apagado.
+
+    
+O que você quer fazer agora, junto comigo, fora do loop:
+1. Debater e decidir o que os testes vão cobrir: regras de negócio, lógica, casos de borda.
+2. Definir o que fica fora do escopo dos testes, deixando isso explícito.
+3. Depois escrever os testes com base nessas decisões.
+
+sbx-gh

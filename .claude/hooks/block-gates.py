@@ -71,7 +71,16 @@ INLINE_CODE = re.compile(
     re.MULTILINE,
 )
 
+PKG_MUTATE = re.compile(
+    r"\bnpm\b(?:\s+--?[\w-]+(?:=\S+)?)*\s+(install|i|in|ins|inst|insta|instal|isnt|isnta|isntal|"
+    r"add|uninstall|un|unlink|remove|rm|r|update|up|upgrade|udpate|pkg|link|ln|dedupe|ddp|"
+    r"audit\s+fix|init|create|set-script|version)\b"
+    r"|\b(yarn|pnpm|bun)\b\s+(add|remove|install|i|up|upgrade|update|link|dedupe|pkg)\b"
+)
+
 BASH_RULES = [
+    (PKG_MUTATE, "package manager commands that change package.json or package-lock.json "
+     "(npm install/uninstall/update/pkg...). Use npm ci; ask the dev to add dependencies"),
     (GIT_HISTORY, "git commands that rewrite history, sync with a remote or apply patches"),
     (GIT_AMEND, "git commit --amend/--fixup/--squash"),
     (GITHUB_ACCESS, "GitHub access (gh, tokens, GitHub API): only the dev pushes and opens PRs"),
