@@ -1,11 +1,11 @@
 name: Protected paths
 
-# Usa pull_request (e não pull_request_target, que o GitHub restringe em repositórios
-# públicos). Como o workflow vem da própria branch do PR, ele é protegido pelo CODEOWNERS:
-# qualquer edição em .github/ exige a revisão do dono. Não fazemos checkout do código,
-# só listamos os arquivos alterados pela API.
+# Usa pull_request_target: o workflow e a lista de caminhos vêm sempre da base (main),
+# nunca da branch do PR. Assim um PR não consegue afrouxar o próprio check editando este
+# arquivo ou .github/protected-paths.regex. É seguro porque nunca fazemos checkout nem
+# executamos código do PR: só listamos os arquivos alterados pela API.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
@@ -24,10 +24,13 @@ jobs:
           REPO: ${{ github.repository }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           ACTION: ${{ github.event.action }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
+          pattern=$(gh api "repos/$REPO/contents/.github/protected-paths.regex?ref=$BASE_SHA" -H "Accept: application/vnd.github.raw")
+          [ -n "$pattern" ] || { echo "::error::Lista de caminhos protegidos vazia na base."; exit 1; }
           changed=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u)
-          hits=$(echo "$changed" | grep -E '(^|/)tests/|^backend/agent/(package\.json|tsconfig\.json|\.oxlintrc\.json|eslint\.config\.js|\.prettierrc\.json|\.prettierignore|knip\.json|\.dependency-cruiser\.js|vitest\.config\.ts|vitest\.evals\.config\.ts|\.jscpd\.json|stryker\.config\.json|vitest\.config\.mts|wrangler\.jsonc|worker-configuration\.d\.ts|package-lock\.json)$|^(package\.json|package-lock\.json|commitlint\.config\.js)$|(^|/)(_typos\.toml|\.typos\.toml|typos\.toml|\.semgrepignore|\.gitleaksignore|\.gitleaks\.toml|\.npmrc|\.editorconfig)$|^\.claude/|^\.github/' || true)
+          hits=$(echo "$changed" | grep -E "$pattern" || true)
 
           if [ -z "$hits" ]; then
             echo "Nenhum caminho protegido alterado."

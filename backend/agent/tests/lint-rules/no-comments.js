@@ -1,5 +1,4 @@
 const ALLOWED_DIRECTIVES = [
-  /^\s*@ts-expect-error\s+\S/u,
   /^\s*prettier-ignore\s*$/u,
   /^\/\s*<reference\s/u,
 ];
