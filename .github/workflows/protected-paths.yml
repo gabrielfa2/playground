@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
 
 jobs:
   protected-paths:
@@ -23,6 +23,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
           changed=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u)
@@ -35,6 +36,13 @@ jobs:
 
           echo "Caminhos protegidos alterados:"
           while IFS= read -r path; do echo "  - $path"; done <<< "$hits"
+
+          # Um push novo invalida a aprovação: o label só vale para o código que foi revisado.
+          if [ "$ACTION" = "synchronize" ] && echo ",$LABELS," | grep -q ',protected-approved,'; then
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/protected-approved" > /dev/null
+            echo "::warning::Push novo depois da aprovação: label 'protected-approved' removido. Revise de novo."
+            LABELS=""
+          fi
 
           if echo ",$LABELS," | grep -q ',protected-approved,'; then
             echo "Label 'protected-approved' presente: liberado."

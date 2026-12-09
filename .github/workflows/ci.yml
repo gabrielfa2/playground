@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -46,6 +47,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Travar testes e configs na versão da base
+        if: github.event_name == 'pull_request' && (github.event.action == 'synchronize' || !contains(github.event.pull_request.labels.*.name, 'protected-approved'))
+        uses: ./.github/actions/lock-protected
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
       - uses: ./.github/actions/setup-agent
       - name: npm run ${{ matrix.gate }}
         env:
@@ -62,6 +68,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Travar testes e configs na versão da base
+        if: github.event_name == 'pull_request' && (github.event.action == 'synchronize' || !contains(github.event.pull_request.labels.*.name, 'protected-approved'))
+        uses: ./.github/actions/lock-protected
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
       - uses: ./.github/actions/setup-agent
       - name: Criar .dev.vars
         env:
@@ -79,6 +90,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Travar testes e configs na versão da base
+        if: github.event_name == 'pull_request' && (github.event.action == 'synchronize' || !contains(github.event.pull_request.labels.*.name, 'protected-approved'))
+        uses: ./.github/actions/lock-protected
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
       - name: Instalar semgrep
         run: pipx install "semgrep==$SEMGREP_VERSION"
       - run: npm run sast
@@ -90,6 +106,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Travar testes e configs na versão da base
+        if: github.event_name == 'pull_request' && (github.event.action == 'synchronize' || !contains(github.event.pull_request.labels.*.name, 'protected-approved'))
+        uses: ./.github/actions/lock-protected
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
       - name: Instalar typos
         run: |
           set -euo pipefail
@@ -109,6 +130,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Travar testes e configs na versão da base
+        if: github.event_name == 'pull_request' && (github.event.action == 'synchronize' || !contains(github.event.pull_request.labels.*.name, 'protected-approved'))
+        uses: ./.github/actions/lock-protected
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
       - name: Instalar gitleaks
         run: |
           set -euo pipefail
@@ -147,6 +173,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Travar testes e configs na versão da base
+        if: github.event_name == 'pull_request' && (github.event.action == 'synchronize' || !contains(github.event.pull_request.labels.*.name, 'protected-approved'))
+        uses: ./.github/actions/lock-protected
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22

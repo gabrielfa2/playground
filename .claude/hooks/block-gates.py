@@ -1,7 +1,11 @@
 """PreToolUse hook for the agents: tests/ and the quality gate configs are read-only.
 
 Running tests and gates is allowed; editing them is not, so no agent can loosen a rule
-to make its code pass.
+to make its code pass. Agents also cannot touch git history, talk to GitHub (so they
+cannot add approval labels, merge or change branch protection) or run inline interpreter
+code that would sidestep the path checks.
+
+This is the first barrier only. The real guarantee is the CI check against main.
 """
 import json
 import re
@@ -49,6 +53,31 @@ WRITE_CMDS = re.compile(
 REDIRECT = re.compile(r">")
 HARMLESS_REDIRECT = re.compile(r"&?\d*>>?\s*/dev/null|\d*>&\d+")
 
+GIT_OPTS = r"\bgit\b(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+"
+GIT_HISTORY = re.compile(
+    GIT_OPTS + r"(push|pull|fetch|merge|rebase|revert|cherry-pick|am|apply|reset|"
+    r"filter-branch|filter-repo|update-ref|symbolic-ref|replace|notes|worktree)\b"
+)
+GIT_AMEND = re.compile(GIT_OPTS + r"commit\b[^;&|\n]*--(amend|fixup|squash)")
+GITHUB_ACCESS = re.compile(
+    r"(^|[\s;&|(`'\"])gh(\s|$)|GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN|api\.github\.com|"
+    r"uploads\.github\.com|hosts\.yml|git-credential|\.git-credentials"
+)
+CMD_START = r"(^|[;&|(`]|\$\()\s*(sudo\s+|exec\s+|env\s+(\S+=\S*\s+)*|\S+=\S*\s+)*(\S*/)?"
+INTERPRETERS = r"(python[\d.]*|node|nodejs|perl|ruby|php|deno|bun|tsx|ts-node)"
+INLINE_CODE = re.compile(
+    CMD_START + INTERPRETERS + r"(\b[^;&|\n]*\s(-c|-e|-p|-pe|-ne|-E|--eval|--print|eval)(\s|$)"
+    r"|\s*(-\s*)?(<|$|;|&|\|))",
+    re.MULTILINE,
+)
+
+BASH_RULES = [
+    (GIT_HISTORY, "git commands that rewrite history, sync with a remote or apply patches"),
+    (GIT_AMEND, "git commit --amend/--fixup/--squash"),
+    (GITHUB_ACCESS, "GitHub access (gh, tokens, GitHub API): only the dev pushes and opens PRs"),
+    (INLINE_CODE, "inline interpreter code (python -c, node -e, heredoc/pipe into an interpreter)"),
+]
+
 
 def is_protected(text: str) -> bool:
     return bool(
@@ -66,20 +95,35 @@ def blocked_bash(cmd: str) -> bool:
     return False
 
 
+def forbidden_bash_reason(cmd: str) -> str | None:
+    for pattern, reason in BASH_RULES:
+        if pattern.search(cmd):
+            return reason
+    return None
+
+
+def block(message: str) -> None:
+    sys.stderr.write("BLOCKED. " + message + "\n")
+    sys.exit(2)
+
+
 def main() -> None:
     data = json.load(sys.stdin)
     tool = data.get("tool_name", "")
     inp = data.get("tool_input", {})
+    protected_msg = (
+        "You are not allowed to edit tests, .claude/, .github/ or quality gate "
+        "config files (" + ", ".join(GATE_CONFIGS) + ")."
+    )
     if tool == "Bash":
-        hit = blocked_bash(inp.get("command", ""))
-    else:
-        hit = is_protected(inp.get("file_path", "") or inp.get("notebook_path", ""))
-    if hit:
-        sys.stderr.write(
-            "BLOCKED. You are not allowed to edit tests, .claude/, .github/ or quality gate "
-            "config files (" + ", ".join(GATE_CONFIGS) + ").\n"
-        )
-        sys.exit(2)
+        cmd = inp.get("command", "")
+        reason = forbidden_bash_reason(cmd)
+        if reason:
+            block("Agents may not use " + reason + ". Ask the dev if you really need it.")
+        if blocked_bash(cmd):
+            block(protected_msg)
+    elif is_protected(inp.get("file_path", "") or inp.get("notebook_path", "")):
+        block(protected_msg)
 
 
 if __name__ == "__main__":
