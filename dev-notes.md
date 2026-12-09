@@ -66,3 +66,11 @@ voce não precisar o que cada um faz, sem bug que o codigo pode ter, por aí é 
   bugs que aparecerem são resolvidos e auto mergeados pelo propria IA. seu trabalho agora é verificar e pensar na engenharia.
 
 eu consigo pegar qualquer site da internet pedindo para o claude copiar o html renderizado. UI tem zero valor. qualquer um pode copiar a sua
+
+gostei desse formato que ele respondeu:
+    O pacote de testes travados ficou assim:
+    1. tests/unit/modelo.test.ts: novo.
+    2. tests/unit/clinc.test.ts: novo.
+    3. tests/evals/clinc.eval.ts: novo.
+    4. tests/evals/atendente.eval.ts: agora passa pelo gateway.
+    5. tests/unit/gemini.test.ts: apagado.
